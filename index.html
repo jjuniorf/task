@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Due Days</title>
+<meta name="claude:search" content="Due Days is a subscription tracker with a flipping wall calendar. Add your monthly bills, flip between months, and see what is still due.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--card:#fff;--ink:#0d0d0f;--dim:#85858d;--line:#ececef;--hot:#0d0d0f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101012;--card:#1b1b1f;--ink:#f5f5f7;--dim:#9a9aa3;--line:#303036;--hot:#f5f5f7}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101012;--card:#1b1b1f;--ink:#f5f5f7;--dim:#9a9aa3;--line:#303036;--hot:#f5f5f7}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px "Bricolage Grotesque",system-ui,sans-serif;padding:20px 14px}
+main{max-width:420px;margin:auto;padding-bottom:80px}#total,#label{text-align:center}
+#total{font-size:3.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+#label{color:var(--dim);margin-bottom:22px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px}
+button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--hot)}
+#stage{perspective:1100px;position:relative}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 12px 12px;box-shadow:0 10px 24px #0001;position:relative}.cal::before{content:'';position:absolute;top:-10px;left:18px;right:18px;height:22px;background:repeating-linear-gradient(90deg,transparent 0 9px,#9a9aa2 9px 14px,transparent 14px 26px);border-radius:4px}
+.head{display:flex;gap:6px;align-items:center;margin-bottom:8px}.head b{flex:1;font-size:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:4px}
+.grid span{height:40px;display:grid;place-items:center;position:relative}
+.grid small{color:var(--dim)}
+.today{background:var(--ink);color:var(--card);border-radius:50%}
+.tile{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.grid .tile{height:34px}.tile i{position:absolute;right:0;bottom:0;font:600 .65rem system-ui;background:var(--card);color:var(--ink);border-radius:6px;padding:0 3px}
+.ghost{position:absolute;inset:0;transform-origin:top;backface-visibility:hidden;pointer-events:none;animation:flip .65s ease-in forwards}
+@keyframes flip{to{transform:rotateX(115deg);filter:brightness(.75)}}
+h2{font-size:1.1rem;margin:24px 0 6px}
+.row{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row div{flex:1;min-width:0}.row small{display:block;color:var(--dim)}
+.row button{border:0;background:none;color:var(--dim)}
+dialog{margin:auto auto 0;width:min(100%,440px);max-width:100%;border:0;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}dialog::backdrop{background:#0007}
+form{display:grid;gap:12px}label{display:grid;gap:4px;color:var(--dim);font-size:.85rem}input{min-width:0;width:100%;color:var(--ink)}
+.primary{background:var(--hot);color:var(--card);border:0}.danger{color:#d92d20}
+#add,#done{width:100%;margin-top:12px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);margin-bottom:env(safe-area-inset-bottom,0px);white-space:nowrap}#toast{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center}#toast[hidden]{display:none}
+main{position:relative}#gear{position:absolute;right:0;top:0;border-radius:50%;width:42px;height:42px;padding:0;font-size:1.4rem}#total{padding-top:30px}label.check{display:flex;gap:8px;align-items:center}label.check input{width:auto}img.tile{object-fit:cover}.row[data-edit]{cursor:pointer}
+@media(prefers-reduced-motion:reduce){.ghost{display:none}}
+/* iPhone look */
+:root{--bg:#f2f2f7;--card:#fff;--ink:#000;--dim:#8a8a8e;--line:#d9d9de;--hot:#007aff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--ink:#fff;--dim:#98989f;--line:#38383a;--hot:#0a84ff}}
+:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--ink:#fff;--dim:#98989f;--line:#38383a;--hot:#0a84ff}
+body{font:17px -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#total{font-weight:700;letter-spacing:-.02em}h2{font-size:1.35rem;font-weight:700}
+.cal{border:0;box-shadow:0 4px 18px #0000000f}
+button{border:0;border-radius:12px;color:var(--hot);font-weight:500}input{border:0;border-radius:10px;background:var(--card);font-size:17px}
+.head button,#gear{width:36px;height:36px;padding:0;border-radius:50%;background:var(--bg)}#gear{background:var(--card)}
+.primary{background:var(--hot);color:#fff;font-weight:600;padding:14px}
+#list,#mlist{background:var(--card);border-radius:14px;padding:0 14px}.row:last-child{border-bottom:0}#list>p{padding:14px 0}
+dialog{background:var(--bg);border-radius:14px 14px 0 0;max-height:92%}dialog::before{content:'';display:block;width:36px;height:5px;border-radius:3px;background:var(--line);margin:-10px auto 14px}dialog h3{text-align:center;font-size:17px;margin-bottom:10px}dialog p{color:var(--dim);font-size:13px;margin-bottom:10px}
+#done,#cancel,#del{background:var(--card);padding:14px}.danger{color:#ff3b30}
+</style></head><body><main>
+<button id="gear" aria-label="Manage subscriptions">⚙︎</button>
+<div id="total"></div><p id="label"></p>
+<div id="stage"><div class="cal" id="cal"></div></div>
+<h2>Upcoming</h2><div id="list"></div>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+<dialog id="manage"><h3>Manage subscriptions</h3><p>Tap one to change its date or logo, or to delete it.</p><div id="mlist"></div><button id="add" class="primary">+ Add subscription</button><button id="done">Done</button></dialog>
+<dialog id="sheet"><form id="f"><h3 id="ft"></h3><label>Name<input name="n" required maxlength="24"></label><label>Price per month<input name="p" type="number" step="0.01" min="0" inputmode="decimal" required></label><label>Billing day (1 to 31)<input name="d" type="number" min="1" max="31" required></label><label>Logo image (optional)<input name="logo" type="file" accept="image/*"></label><label>Or paste an image link (or a copied image)<input name="url" type="url" placeholder="https://…"></label><label class="check"><input name="nologo" type="checkbox">Remove logo</label><button class="primary">Save</button><button type="button" id="del" class="danger">Delete subscription</button><button type="button" id="cancel">Cancel</button></form></dialog>
+</main><script>
+const COL=['#178a4c','#c2410c','#1d63d8','#c01f3c','#6d45e8','#0f766e'];
+let subs=[['Notion',12,2],['Google One',2.99,6],['Spotify',12.99,18],['Figma',16,21],['Dropbox',11.99,24],['Netflix',17.99,28]].map(([n,p,d])=>({n,p,d}));
+try{const s=JSON.parse(localStorage.getItem('subs'));if(Array.isArray(s))subs=s}catch(e){}
+const save=()=>{try{localStorage.setItem('subs',JSON.stringify(subs))}catch(e){}};
+const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+let view=new Date(now.getFullYear(),now.getMonth(),1),shown=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=v=>'$'+v.toFixed(2);
+const dayIn=(s,y,m)=>Math.min(s.d,new Date(y,m+1,0).getDate());
+const tile=(s,badge)=>s.img?`<span class="tile" style="position:static"><img class="tile" src="${esc(s.img)}" alt="${esc(s.n)}">${badge?`<i>${badge}</i>`:''}</span>`:`<span class="tile" style="background:${COL[[...s.n].reduce((a,c)=>a+c.charCodeAt(0),0)%6]}" title="${esc(s.n)}">${esc(s.n[0].toUpperCase())}${badge?`<i>${badge}</i>`:''}</span>`;
+function roll(to){const from=shown,t0=performance.now();shown=to;
+ const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/500));$('total').textContent=money(from+(to-from)*(1-(1-k)**3));if(k<1&&shown===to)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function render(){
+ const y=view.getFullYear(),m=view.getMonth(),month=view.toLocaleString('en-US',{month:'long'});
+ const diff=(y-today.getFullYear())*12+m-today.getMonth();
+ roll(subs.filter(s=>diff||dayIn(s,y,m)>=today.getDate()).reduce((a,s)=>a+s.p,0));
+ $('label').textContent=diff==0?'Remaining this month':(diff>0?'Due in ':'Billed in ')+month;
+ let h=`<div class="head"><b>${month} ${y}</b><button data-go="-1" aria-label="Previous month">‹</button><button data-go="1" aria-label="Next month">›</button></div><div class="grid">`;
+ ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d=>h+=`<small>${d}</small>`);
+ for(let i=(view.getDay()+6)%7;i>0;i--)h+='<span></span>';
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+  const due=subs.filter(s=>dayIn(s,y,m)==d);
+  h+=due.length?`<span data-day="${d}" data-edit="${subs.indexOf(due[0])}">${tile(due[0],d+(due.length>1?' +'+(due.length-1):''))}</span>`:`<span data-day="${d}" class="${!diff&&d==today.getDate()?'today':''}">${d}</span>`}
+ const used=(view.getDay()+6)%7+new Date(y,m+1,0).getDate();h+='<span></span>'.repeat(42-used);
+ $('cal').innerHTML=h+'</div>';
+ const up=[];
+ for(let k=0;k<2;k++)subs.forEach((s,i)=>{const b=new Date(y,m+k,1),date=new Date(b.getFullYear(),b.getMonth(),dayIn(s,b.getFullYear(),b.getMonth()));if(diff||date>=today)up.push({s,i,date})});
+ up.sort((a,b)=>a.date-b.date);
+ const seen=new Set();
+ $('list').innerHTML=up.filter(u=>!seen.has(u.i)&&seen.add(u.i)).map(({s,i,date})=>`<div class="row">${tile(s)}<div>${esc(s.n)}<small>${date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}</small></div><b>${money(s.p)}</b></div>`).join('')||'<p>Nothing yet. Tap the gear to add one.</p>';
+}
+function go(n){
+ const g=$('cal').cloneNode(true);g.removeAttribute('id');g.classList.add('ghost');g.inert=true;
+ $('stage').querySelectorAll('.ghost').forEach(x=>x.remove());$('stage').append(g);
+ g.onanimationend=()=>g.remove();
+ view=new Date(view.getFullYear(),view.getMonth()+n,1);render()}
+let editing=null,gone=null,timer,pasted=null;
+$('gear').onclick=()=>{$('mlist').innerHTML=subs.map((s,i)=>`<div class="row" data-edit="${i}" tabindex="0">${tile(s)}<div>${esc(s.n)}<small>Day ${s.d}, ${money(s.p)}</small></div>›</div>`).join('');$('manage').showModal()};
+$('done').onclick=()=>$('manage').close();
+$('sheet').addEventListener('paste',e=>{const x=[...e.clipboardData.files].find(x=>x.type.startsWith('image/'));if(x){e.preventDefault();pasted=x;f.elements.url.value='';f.elements.url.placeholder='Image pasted, tap Save'}});
+document.addEventListener('error',e=>{const i=e.target;if(i.matches&&i.matches('img.tile'))i.outerHTML=`<span class="tile" style="background:#85858d">${esc(i.alt[0]||'?')}</span>`},true);
+const f=$('f');
+function open(sub,day){editing=sub;pasted=null;$('manage').close();f.reset();f.elements.url.value=sub&&/^https?:/.test(sub.img)?sub.img:'';$('ft').textContent=sub?'Edit subscription':'New subscription';$('del').hidden=!sub;f.elements.n.value=sub?sub.n:'';f.elements.p.value=sub?sub.p:'';f.elements.d.value=sub?sub.d:day||today.getDate();$('sheet').showModal()}
+function remove(sub){const i=subs.indexOf(sub);if(i<0)return;subs.splice(i,1);gone={sub,i};save();render();$('toast').firstChild.textContent=sub.n+' deleted';$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,5000)}
+const shrink=file=>new Promise(res=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const s=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,96,96);URL.revokeObjectURL(u);res(c.toDataURL('image/png'))};i.onerror=()=>res(null);i.src=u});
+document.addEventListener('click',e=>{const t=e.target,b=t.closest('button');
+ if(b){if(b.dataset.go)go(+b.dataset.go);if(b.dataset.del)remove(subs[+b.dataset.del]);
+  if(b.id=='add')open();if(b.id=='cancel')$('sheet').close();if(b.id=='del'){$('sheet').close();remove(editing)}
+  if(b.id=='undo'&&gone){subs.splice(gone.i,0,gone.sub);gone=null;$('toast').hidden=true;save();render()}return}
+ const el=t.closest('#mlist [data-edit]');if(el)open(subs[+el.dataset.edit])});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.row'))open(subs[+e.target.dataset.edit])});
+f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f),n=d.get('n').trim();if(!n)return;const sub=editing||{};const up=d.get('logo');const file=up&&up.size?up:pasted;const link=d.get('url').trim();const img=file?await shrink(file):/^https?:\/\//.test(link)?link:null;
+ Object.assign(sub,{n,p:+d.get('p'),d:Math.round(+d.get('d'))});if(d.get('nologo'))delete sub.img;else if(img)sub.img=img;f.elements.url.placeholder='https://…';if(!editing)subs.push(sub);save();$('sheet').close();render()};
+render();
+</script></body></html>
